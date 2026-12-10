@@ -1,7 +1,7 @@
 # herdr-setup
 
-A look-only fork of [raymondddenny/herdr-setup](https://github.com/raymondddenny/herdr-setup): just the Cozy Pixel theme, layout, `pixel-spaces` and `pixel-agents`.
-The image/PDF previews, simulator pane and Claude usage block are removed, and the Files panel uses Herdr's stock `files` mod.
+A look-only fork of [raymondddenny/herdr-setup](https://github.com/raymondddenny/herdr-setup): just the Cozy Pixel theme, layout, `pixel-spaces`, `pixel-agents` and `pixel-files`.
+The PDF previews, simulator pane and Claude usage block are removed. The Files panel is `pixel-files`, a copy of Herdr's stock `files` mod that also shows images and renders Markdown (with a Source toggle; relative `.md` links open in the panel).
 The main piece is **Cozy Pixel**, a layout with a pixel-art sidebar: spaces and agents grouped by machine, and every agent shown as a cozy chibi character in its machine's scene.
 
 <img src="pixel/preview.png" alt="Cozy Pixel sidebar" width="300">
@@ -105,7 +105,7 @@ Copy the layout into your Herdr app home, then switch to it:
 
 ```sh
 cp -R pixel/layouts pixel/themes pixel/mods ~/.config/herdr-app/
-for m in pixel-spaces pixel-agents; do herdr-app check ~/.config/herdr-app/mods/$m; done
+for m in pixel-spaces pixel-agents pixel-files; do herdr-app check ~/.config/herdr-app/mods/$m; done
 herdr-app do layout.switch '{"name":"pixel"}'
 ```
 
