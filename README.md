@@ -1,6 +1,7 @@
 # herdr-setup
 
-My [Herdr](https://herdr.dev) desktop app setup.
+A look-only fork of [raymondddenny/herdr-setup](https://github.com/raymondddenny/herdr-setup): just the Cozy Pixel theme, layout, `pixel-spaces` and `pixel-agents`.
+The image/PDF previews, simulator pane and Claude usage block are removed, and the Files panel uses Herdr's stock `files` mod.
 The main piece is **Cozy Pixel**, a layout with a pixel-art sidebar: spaces and agents grouped by machine, and every agent shown as a cozy chibi character in its machine's scene.
 
 <img src="pixel/preview.png" alt="Cozy Pixel sidebar" width="300">
@@ -98,81 +99,24 @@ A toast confirms the switch, and the choice survives restarts.
 
 </details>
 
-## Image and PDF previews
-
-Click an image or a PDF in the Files panel (the **Files** button, top right) and it opens in a pane beside your terminal.
-A single image fits the pane; a PDF shows every page, fit to the pane's width, and scrolls.
-**Open in Preview** opens the file in macOS Preview.
-
-From a terminal, add this to your `~/.zshrc`:
-
-```sh
-hview() { herdr-app do pane.split "{\"direction\":\"right\",\"mod\":\"file-preview\",\"props\":{\"file\":\"$(cd "$(dirname "$1")" && pwd)/$(basename "$1")\"}}"; }
-```
-
-Then `hview report.pdf` or `hview photo.png` opens it the same way.
-
-- Formats: PNG, JPEG, GIF, WebP, SVG and PDF, plus HEIC, TIFF and BMP (converted by macOS).
-- macOS only, and only files on this computer (not on a connected remote machine).
-- PDFs are rendered with macOS PDFKit. The first PDF compiles a small renderer once, which takes a few seconds; this needs the Xcode Command Line Tools (`xcode-select --install`).
-
-## Simulator pane
-
-Press **⌘⌥S** (Command-Option-S) to open a booted iOS simulator or Android device live in a pane beside your terminal, or run `herdr-sim` in any pane.
-
-- Click to tap, drag to swipe.
-- Keys: `n` next device, `h` home, `b` back (Android), `t` type text, `d` dark/light, `s` screenshot to Desktop, `o` open Simulator.app, `B` boot an iPhone, `q` quit.
-- Frames refresh about twice a second, and only when the screen changed.
-- iOS shows live with just Xcode.
-  Taps, swipes, typing and Home on iOS go through [Maestro](https://maestro.dev), because Apple's `simctl` cannot tap: `brew install mobile-dev-inc/tap/maestro openjdk@17`.
-  The first step takes about 10 seconds while Maestro starts; after that each one takes about a second.
-  Quitting stops Maestro and its iOS driver.
-- Android works fully with `adb`.
-- It draws with the Kitty graphics protocol, which Herdr terminals support, so each frame replaces the last and memory stays flat.
-
-## Claude usage
-
-The **USAGE** block at the bottom of the sidebar shows how much of your Claude plan you've used: the 5-hour session and the week, each with a pixel bar and the time left.
-Under each bar, `RESET 12:50 · NEXT 17:50` says when that window last reset and when it resets next (dates for the week).
-Bars turn orange at 70% and red at 90%.
-Once a reset time passes, the row shows 0% and a green `RESET` until Claude Code sends the new numbers.
-
-- The numbers come from Claude Code itself: it sends them to its status line command after each reply, and `bin/claude-usage-tap` saves them for Herdr.
-  The block updates within 30 seconds of a Claude Code reply in any terminal.
-- The header says how fresh the numbers are (`NOW`, `7M AGO`).
-  The **↻** button, or `herdr-app do claude-usage.refresh`, asks Anthropic for the current numbers right away, the same ones `/usage` shows.
-  To do that it uses Claude Code's login from your macOS Keychain: the token stays in memory, is never saved or logged, and only goes to `api.anthropic.com`.
-  It uses the endpoint Claude Code's own `/usage` uses, which isn't a public API and could change.
-- Pro and Max plans only; API-key usage has no plan limits to show.
-
 ## Install
 
 Copy the layout into your Herdr app home, then switch to it:
 
 ```sh
-cp -R pixel/layouts pixel/themes pixel/mods pixel/bin ~/.config/herdr-app/
-ln -sf ~/.config/herdr-app/bin/herdr-sim ~/.local/bin/herdr-sim
-for m in pixel-spaces pixel-agents pixel-files file-preview claude-usage; do herdr-app check ~/.config/herdr-app/mods/$m; done
+cp -R pixel/layouts pixel/themes pixel/mods ~/.config/herdr-app/
+for m in pixel-spaces pixel-agents; do herdr-app check ~/.config/herdr-app/mods/$m; done
 herdr-app do layout.switch '{"name":"pixel"}'
 ```
 
-For the **⌘⌥P** pack and **⌘⌥S** simulator shortcuts, add the `layout:pixel` section from `pixel/keys.json` to your `~/.config/herdr-app/keys.json` (merge it; don't replace the file).
-
-For the Claude usage block, point Claude Code's status line at the tap once:
-
-```sh
-python3 ~/.config/herdr-app/bin/claude-usage-tap --install
-```
-
-This sets `statusLine` in `~/.claude/settings.json` and keeps any status line command you had as the next one in line, so it keeps working.
-If another tool later resets the status line (Orca does when it updates), the USAGE block puts the tap back within 30 seconds, keeps that tool's new command running after it, and shows a toast.
-To opt out, delete `~/.config/herdr-app/bin/claude-usage-next` first (that stops the repairs), then set your status line back.
+For the **⌘⌥P** pack shortcut, add the `layout:pixel` section from `pixel/keys.json` to your `~/.config/herdr-app/keys.json` (merge it; don't replace the file).
+On Linux, rebind it to a key you have, e.g. `ctrl-alt-p`.
 
 Restart Herdr once so the pixel font loads.
 `ctrl-shift-l` switches back to your previous layout.
 
 The spaces mod runs `git` in each space's folder and `hc machine` commands, the same as Herdr's own spaces list.
-None of the mods downloads anything from the internet; the only network call is the usage refresh button, to `api.anthropic.com`.
+None of the mods uses the network.
 
 <details>
 <summary><b>Change the art</b></summary>
@@ -196,30 +140,20 @@ Fork this repo, copy your edited files into your fork's `pixel/mods/pixel-agents
 
 | Path | What it is |
 |---|---|
-| `pixel/` | The Cozy Pixel layout, in the herdr.dev layout format (`RECIPE.md`, `preview.png`, `layouts/`, `themes/`, `mods/`, `bin/herdr-sim`, `keys.json`). |
-| `home/` | My `settings.json` and `keys.json`. |
+| `pixel/` | The Cozy Pixel layout, in the herdr.dev layout format (`RECIPE.md`, `preview.png`, `layouts/`, `themes/`, `mods/`, `keys.json`). |
 | `docs/` | The README images: one card per character and the full sprite sheets. |
 | `sync.sh` | Copies the live setup from `~/.config/herdr-app` into this repo. |
 
 </details>
 
 <details>
-<summary><b>Owner notes: restore and sync</b></summary>
+<summary><b>Sync</b></summary>
 
-This repo is my backup.
-On a new machine, after installing, I also copy my personal files:
-
-```sh
-cp home/settings.json home/keys.json ~/.config/herdr-app/
-```
-
-After changing anything in the app, I copy the live files in and push:
+After changing anything in the app, copy the live files in and commit:
 
 ```sh
-./sync.sh && git add -A && git commit -m "Sync Herdr setup" && git push
+./sync.sh && git add pixel docs && git commit -m "Sync Herdr setup"
 ```
-
-In a fork, `sync.sh` works the same way, but it also copies your own `settings.json` and `keys.json` into `home/`.
 
 </details>
 
